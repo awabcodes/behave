@@ -1,2 +1,87 @@
 #!/bin/sh
-# STUB - not implemented
+# frozen <TICKET> — report whether any file added or modified by the single
+# "test: <TICKET>" commit differs (content or mode) from that commit in the
+# working tree. Read-only: never takes optional git locks or writes the index.
+#
+# exit 0: frozen OK    exit 1: frozen VIOLATED    exit 2: cannot run
+
+GIT_OPTIONAL_LOCKS=0
+GIT_LITERAL_PATHSPECS=1
+LC_ALL=C
+export GIT_OPTIONAL_LOCKS GIT_LITERAL_PATHSPECS LC_ALL
+
+die() {
+	printf 'frozen: %s\n' "$1" >&2
+	exit 2
+}
+
+if [ "$#" -ne 1 ] || [ -z "$1" ]; then
+	echo "usage: frozen <TICKET>" >&2
+	exit 2
+fi
+ticket=$1
+
+[ "$(git rev-parse --is-inside-work-tree 2>/dev/null)" = "true" ] || die "not a git work tree"
+cd "$(git rev-parse --show-toplevel)" || die "not a git work tree"
+
+git rev-parse --verify -q HEAD >/dev/null || die "no test commit for $ticket"
+
+# Literal subject match: exactly "test: <TICKET>" or "test: <TICKET> ...".
+# Quoted parts of a case pattern are matched literally, not as globs.
+matches=$(git log --format='%H %s' HEAD | while IFS= read -r line; do
+	subject=${line#* }
+	case $subject in
+	("test: $ticket" | "test: $ticket "*) printf '%s\n' "${line%% *}" ;;
+	esac
+done)
+
+[ -n "$matches" ] || die "no test commit for $ticket"
+if [ "$(printf '%s\n' "$matches" | wc -l)" -gt 1 ]; then
+	{
+		echo "frozen: more than one test commit for $ticket:"
+		printf '%s\n' "$matches"
+	} >&2
+	exit 2
+fi
+sha=$matches
+
+set -- $(git rev-list --parents -n 1 "$sha")
+[ "$#" -le 2 ] || die "test commit $sha is a merge commit"
+
+# Frozen set: files the test commit added or modified (-z: names are never quoted).
+frozen_files=$(git diff-tree --root --no-commit-id -r --no-renames --diff-filter=AM --name-only -z "$sha" | tr '\0' '\n')
+
+# Candidates: paths git thinks differ between the test commit and the working tree.
+# Porcelain diff rewrites the index to refresh stale stat info even under
+# GIT_OPTIONAL_LOCKS=0, so auto-refresh is off. That makes stat-only changes show
+# up here too, so each frozen candidate is confirmed by content and mode below.
+changed=$(git -c diff.autoRefreshIndex=false diff --no-renames --name-only -z "$sha" | tr '\0' '\n')
+
+# Frozen candidates (an empty line separates the lists; file names are never empty).
+candidates=$({
+	printf '%s\n' "$frozen_files"
+	echo
+	printf '%s\n' "$changed"
+} | awk '$0 == "" && !sep { sep = 1; next } !sep { f[$0] = 1; next } ($0 in f)')
+
+# A candidate is a violation if it is gone, or its content or executable bit differs.
+differs() {
+	[ -f "$1" ] || return 0
+	entry=$(git ls-tree "$sha" -- "$1")
+	mode=${entry%% *}
+	blob=$(git rev-parse "$sha:$1")
+	[ "$(git hash-object -- "$1")" = "$blob" ] || return 0
+	if [ -x "$1" ]; then [ "$mode" != 100755 ]; else [ "$mode" = 100755 ]; fi
+}
+
+violations=$(printf '%s\n' "$candidates" | while IFS= read -r path; do
+	[ -n "$path" ] && differs "$path" && printf '%s\n' "$path"
+done | sort -u)
+
+if [ -z "$violations" ]; then
+	echo "frozen OK $sha"
+	exit 0
+fi
+echo "frozen VIOLATED $sha"
+printf '%s\n' "$violations"
+exit 1
