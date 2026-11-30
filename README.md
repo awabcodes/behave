@@ -86,9 +86,11 @@ existing test commands.
 Add the repository as a marketplace and install the plugin:
 
 ```sh
-claude plugin marketplace add <path-or-git-url-of-this-repo>
+claude plugin marketplace add awabcodes/behave
 claude plugin install behave@behave
 ```
+
+Or from inside Claude Code: `/plugin marketplace add awabcodes/behave`, then `/plugin install behave@behave`.
 
 To try it without installing, load it for one session:
 
@@ -110,19 +112,3 @@ creates a plugin-local venv with it on first run, so no system-wide installs are
 | `agents/reviewer.md` | `behave:reviewer`, read-only, with two modes: spec critique and line-by-line test review |
 | `scripts/lint` | Validates a spec. Exit 0 `OK`, 1 rule errors (`<path>: <message>`), 2 unreadable |
 | `scripts/frozen` | Reports any change to files from the `test: <TICKET>` commit. Exit 0 OK, 1 VIOLATED, 2 cannot run. Read-only |
-
-## Development
-
-`behave` was built with its own method. The spec for `lint` and `frozen` is ticket `BEHAVE-1`, and
-its tests were written and frozen before the scripts existed.
-
-```sh
-python3 -m venv .venv && .venv/bin/pip install pyyaml
-.venv/bin/python -m unittest discover -s tests      # 71 tests: lint (unit) + frozen (integration, real git repos)
-scripts/frozen BEHAVE-1                              # the frozen tests are unchanged
-claude plugin validate .
-```
-
-## License
-
-[MIT](LICENSE) © Awab Abdoun

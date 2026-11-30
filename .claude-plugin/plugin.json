@@ -6,6 +6,8 @@
     "name": "Awab Abdoun",
     "email": "awabcodes@gmail.com"
   },
+  "homepage": "https://github.com/awabcodes/behave",
+  "repository": "https://github.com/awabcodes/behave",
   "license": "MIT",
   "keywords": [
     "testing",
