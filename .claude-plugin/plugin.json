@@ -2,5 +2,16 @@
   "name": "behave",
   "version": "0.1.0",
   "description": "Spec-first, tests-first loop for one ticket: grill the intent into a behaviors spec, have a fresh subagent write tests from it, prove they fail for the right reason, freeze them in a test: commit, then implement until green without touching them.",
-  "keywords": ["testing", "tdd", "specification", "verification", "agents"]
+  "author": {
+    "name": "Awab Abdoun",
+    "email": "awabcodes@gmail.com"
+  },
+  "license": "MIT",
+  "keywords": [
+    "testing",
+    "tdd",
+    "specification",
+    "verification",
+    "agents"
+  ]
 }
