@@ -12,11 +12,15 @@ keep catching regressions when agents change the code later.
 add no files or config to the repo. The only artifacts are a temp spec and the commits.
 
 ```
-SKILL_DIR = ~/.claude/skills/behave
-SPEC      = $(git rev-parse --git-dir)/behave/<TICKET>.yaml     # inside .git: never tracked, survives sessions
-lint      = $SKILL_DIR/scripts/lint <SPEC>                      # exit 0 OK, 1 rule errors, 2 unreadable
-frozen    = $SKILL_DIR/scripts/frozen <TICKET>                  # run in the repo; 0 OK, 1 VIOLATED, 2 cannot run
+ROOT   = ${CLAUDE_PLUGIN_ROOT}                                # this plugin's root directory
+SPEC   = $(git rev-parse --git-dir)/behave/<TICKET>.yaml       # inside .git: never tracked, survives sessions
+lint   = "$ROOT/scripts/lint" <SPEC>                           # exit 0 OK, 1 rule errors, 2 unreadable
+frozen = "$ROOT/scripts/frozen" <TICKET>                       # run in the repo; 0 OK, 1 VIOLATED, 2 cannot run
 ```
+
+If `${CLAUDE_PLUGIN_ROOT}` above was not filled in with a real path, locate the plugin by globbing for
+`**/behave/scripts/frozen` under `~/.claude/plugins` (or the `--plugin-dir` in use) and use that root.
+Quote the paths; they may contain spaces.
 
 ## Start / resume
 
@@ -59,7 +63,7 @@ Determine the stage from state. Don't rely on memory:
 4. **YAML hygiene.** Quote any string containing `: ` or starting with a special character
    (`'...'`, double `''` inside). Unquoted, `- stderr says "usage: x"` silently becomes a mapping.
 5. Run `lint`. Fix until `OK`.
-6. **Spec critique.** Spawn the `behave-reviewer` agent in *spec mode* with the SPEC path and repo root.
+6. **Spec critique.** Spawn the `behave:reviewer` agent in *spec mode* with the SPEC path and repo root.
    It must not see this conversation.
 7. Show the user the spec as readable text plus the critique, with your proposed fixes. Apply what they
    accept, re-run `lint`. **User approves**, then set `status: spec-approved`.
@@ -106,7 +110,7 @@ behaviors:
 
 ## Stage 2: Tests
 
-1. **Write.** Spawn `behave-test-writer` with the SPEC path and repo root. It sees only those and the code.
+1. **Write.** Spawn `behave:test-writer` with the SPEC path and repo root. It sees only those and the code.
    If it reports ambiguities, they are spec gaps: go back to Stage 1 for those items (user approves),
    then send it back.
 2. **Red check.** Run each `test_cmds` level the spec uses. Show the user one line per behavior:
@@ -118,7 +122,7 @@ behaviors:
    A red `preserve` test means the spec misreads current behavior. Fix the test or the spec, and the user decides which.
    A `change` test that passes against the unimplemented code only because it asserts nothing the
    code must do is deleted or merged ([rubric 9](#test-rubric)), not kept.
-3. **Test review.** Spawn `behave-reviewer` in *tests mode* (fresh; not the writer). It returns a
+3. **Test review.** Spawn `behave:reviewer` in *tests mode* (fresh; not the writer). It returns a
    line-by-line table against every then line plus rubric violations.
 4. Show the user the red-check lines and the review table with proposed fixes. Apply what they accept
    via the test-writer, then re-run the red check. **User approves.**

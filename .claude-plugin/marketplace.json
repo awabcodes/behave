@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace-manifest.json",
+  "name": "behave",
+  "owner": { "name": "behave maintainers" },
+  "description": "Marketplace for the behave plugin.",
+  "plugins": [
+    {
+      "name": "behave",
+      "source": "./",
+      "description": "Spec-first, tests-first verifiability loop for one ticket.",
+      "keywords": ["testing", "tdd", "specification", "verification"]
+    }
+  ]
+}

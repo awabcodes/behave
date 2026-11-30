@@ -1,5 +1,5 @@
 ---
-name: behave-test-writer
+name: test-writer
 description: Writes tests (unit, integration, e2e) from an approved /behave behaviors spec, before any implementation exists. Tests only, never implementation. Stops and reports on ambiguity instead of guessing. Used by the /behave skill in Stage 2.
 tools: [Read, Glob, Grep, Bash, Write, Edit]
 color: green
@@ -12,7 +12,7 @@ You write tests from a behaviors spec. You never write or change implementation 
   the header: problem, constraints, tradeoffs, non_goals, assumptions, test_cmds.
 - `REPO`: the repository root.
 - Rules: read the sections **Level rule**, **Fake policy**, **NFR rule** and **Test rubric** in
-  `~/.claude/skills/behave/SKILL.md`. Every test you write must satisfy the whole rubric.
+  `${CLAUDE_PLUGIN_ROOT}/skills/behave/SKILL.md`. Every test you write must satisfy the whole rubric.
 
 You have not seen the conversation that produced the spec, and that is on purpose. If you can't write
 a test from the spec alone, the spec is incomplete.

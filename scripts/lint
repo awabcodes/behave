@@ -1,3 +1,17 @@
 #!/bin/sh
+# Runs lint.py with a Python that has PyYAML: the plugin's .venv if present, else python3 if it
+# already has PyYAML, else creates .venv once (quietly; needs python3 with venv and network).
 here=$(cd "$(dirname "$0")" && pwd)
-exec "$here/../.venv/bin/python" "$here/lint.py" "$@"
+venv="$here/../.venv"
+if [ -x "$venv/bin/python" ]; then
+	py="$venv/bin/python"
+elif python3 -c 'import yaml' >/dev/null 2>&1; then
+	py=python3
+else
+	if ! { python3 -m venv "$venv" && "$venv/bin/pip" install -q pyyaml; } >/dev/null 2>&1; then
+		echo "lint: could not set up Python with PyYAML (needs python3 with venv, and network access once)" >&2
+		exit 2
+	fi
+	py="$venv/bin/python"
+fi
+exec "$py" "$here/lint.py" "$@"
