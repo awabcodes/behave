@@ -1,0 +1,5 @@
+#!/bin/sh
+# cites <record.md> — check [verified: ...] citations in a design record. Stdlib-only, so no venv.
+# Run it from the repo the record describes: relative cites resolve against its work-tree top.
+here=$(cd "$(dirname "$0")" && pwd)
+exec python3 "$here/cites.py" "$@"
