@@ -1,7 +1,7 @@
 {
   "name": "behave",
-  "version": "0.1.0",
-  "description": "Spec-first, tests-first loop for one ticket: grill the intent into a behaviors spec, have a fresh subagent write tests from it, prove they fail for the right reason, freeze them in a test: commit, then implement until green without touching them.",
+  "version": "0.2.0",
+  "description": "Two skills that keep the engineer in charge and make the AI show its evidence. behave: a tests-first loop for one ticket that grills the intent into a behaviors spec, has a fresh subagent write tests from it, proves they fail for the right reason, freezes them in a test: commit, then implements until green without touching them. design: an engineering design partner that investigates the problem and the existing system first, lays out options with trade-offs, has an independent critic challenge them, keeps every significant decision with you in an evidence-tagged record, then renders a design doc from any template or hands it off.",
   "author": {
     "name": "Awab Abdoun",
     "email": "awabcodes@gmail.com"
@@ -14,6 +14,9 @@
     "tdd",
     "specification",
     "verification",
-    "agents"
+    "agents",
+    "design-doc",
+    "architecture",
+    "technical-design"
   ]
 }

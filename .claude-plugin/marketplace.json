@@ -10,12 +10,14 @@
     {
       "name": "behave",
       "source": "./",
-      "description": "Spec-first, tests-first verifiability loop for one ticket.",
+      "description": "Tests-first verifiability loop for one ticket, and an evidence-first engineering design partner.",
       "keywords": [
         "testing",
         "tdd",
         "specification",
-        "verification"
+        "verification",
+        "design-doc",
+        "architecture"
       ],
       "author": {
         "name": "Awab Abdoun",

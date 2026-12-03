@@ -2,7 +2,7 @@
 
 Two Claude Code skills that keep the engineer in charge and make the AI show its evidence:
 
-- **`/behave:behave`** is a spec-first, tests-first loop for one ticket ([below](#behave-1)).
+- **`/behave:behave`** is a tests-first loop for one ticket ([below](#behave-1)).
 - **`/behave:design`** is an engineering design partner. It investigates the problem and the existing
   system before proposing anything, then turns the decisions you make into a design doc
   ([below](#design)).
@@ -11,7 +11,7 @@ They are independent: use either one alone.
 
 ## behave
 
-A spec-first, tests-first loop for Claude Code that takes **one ticket**. It turns a vague ticket into
+A tests-first loop for Claude Code that takes **one ticket**. It turns a vague ticket into
 an approved behaviors spec. A fresh subagent then writes tests from that spec alone, and the loop
 proves those tests fail for the right reason and freezes them in a commit. Only then is the code
 written, and it has to pass without touching the tests.
@@ -52,7 +52,7 @@ If implementation shows a test or the spec is wrong, the loop stops. The problem
 test bug, a spec gap or a wrong spec, and you approve the fix. The single `test:` commit is then
 rewritten, so `git blame` on any test still leads to the intent behind it.
 
-#### The spec
+#### The behavior spec
 
 ```yaml
 ticket: PROJ-123

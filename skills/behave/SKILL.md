@@ -1,6 +1,6 @@
 ---
 name: behave
-description: Spec-first, tests-first loop for one ticket. Grills the user into a behaviors spec, has a fresh subagent write tests from it, proves they fail for the right reason, freezes them in a "test:" commit, then implements until green without touching them. Use when the user runs /behave, pastes a ticket (Jira or text) and wants it built tests-first, or asks for verified, behavior-driven tests before code.
+description: Tests-first loop for one ticket. Grills the user into a behaviors spec, has a fresh subagent write tests from it, proves they fail for the right reason, freezes them in a "test:" commit, then implements until green without touching them. Use when the user runs /behave, pastes a ticket (Jira or text) and wants it built tests-first, or asks for verified, behavior-driven tests before code.
 ---
 
 # /behave
